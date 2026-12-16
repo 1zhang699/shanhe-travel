@@ -7,9 +7,9 @@
 | 设备 | 使用方法 |
 | --- | --- |
 | iPhone / iPad | 用 Safari 打开[在线版](https://1zhang699.github.io/shanhe-travel/)，选择分享、添加到主屏幕。从主屏幕图标打开后再开始记录。 |
-| 安卓 8.0 及以上 | [下载安卓 APK](https://github.com/1zhang699/shanhe-travel/releases/latest/download/Shanhe-Android.apk)，或用系统浏览器打开在线版。需较新的系统 WebView。 |
-| Windows 10 / 11 x64 | [下载桌面版 ZIP](https://github.com/1zhang699/shanhe-travel/releases/latest/download/Shanhe-Windows-x64.zip)。解压全部文件，双击 `Shanhe.exe`。需要 .NET Framework 4.7.2 或更新版本，以及 [Microsoft Edge WebView2](https://developer.microsoft.com/microsoft-edge/webview2/)。 |
-| 其他电脑 | 使用在线版，或下载[单文件离线版](https://github.com/1zhang699/shanhe-travel/releases/latest/download/Shanhe-Offline.html)，保存到固定位置后用浏览器打开。 |
+| 安卓 8.0 及以上 | [下载安卓 APK](https://1zhang699.github.io/shanhe-travel/downloads/Shanhe-Android.apk)，或用系统浏览器打开在线版。需较新的系统 WebView。 |
+| Windows 10 / 11 x64 | [下载桌面版 ZIP](https://1zhang699.github.io/shanhe-travel/downloads/Shanhe-Windows-x64.zip)。解压全部文件，双击 `Shanhe.exe`。需要 .NET Framework 4.7.2 或更新版本，以及 [Microsoft Edge WebView2](https://developer.microsoft.com/microsoft-edge/webview2/)。 |
+| 其他电脑 | 使用在线版，或下载[单文件离线版](https://1zhang699.github.io/shanhe-travel/downloads/Shanhe-Offline.zip)，解压到固定位置后用浏览器打开。 |
 
 <img src="docs/qr.png" alt="手机相机扫描打开 GitHub Pages 版" width="155">
 
@@ -29,6 +29,6 @@
 
 - 安卓版需要 JDK 21、Android SDK Platform 35、Build Tools 35、Bash 和 zip。设置 `ANDROID_JAR`、`BUILD_TOOLS`、`KEYSTORE`、`KEY_ALIAS` 与 `SIGNPASS` 后运行 `bash android/build.sh`。自建版本请使用自己的签名，密钥留在仓库外。
 - Windows 版需要 Mono 的 mcs、WinForms、zip，以及解压后的 Microsoft.Web.WebView2 1.0.3537.50 NuGet 包。设置 `WEBVIEW2_DIR` 指向解压目录，执行 `bash windows/build.sh`。
-- 发布包可用同一 GitHub Release 中的 `SHA256SUMS.txt` 校验。
+- 发布包可用 [SHA256SUMS.txt](https://1zhang699.github.io/shanhe-travel/downloads/SHA256SUMS.txt) 校验。
 
 地图数据来自[阿里云 DataV](https://geo.datav.aliyun.com/areas_v3/bound/100000_full.json)，城市坐标来自[城市索引](https://geo.datav.aliyun.com/areas_v3/bound/100000_full_city.json)，区县参考[行政区划数据](https://github.com/modood/Administrative-divisions-of-China)。界面使用 Vue 和 Lucide，许可声明随网页内嵌。行政区划可能存在更新延迟。
