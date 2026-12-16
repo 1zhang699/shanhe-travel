@@ -1,6 +1,6 @@
 const root = self.registration.scope
 const prefix = 'shanhe-travel-'
-const current = prefix + '78bac4049892e4'
+const current = prefix + 'ea4469b9e982e3'
 const files = ['./','./192.png','./512.png','./qr.png','./manifest.webmanifest'].map(path=>new URL(path,root).href)
 self.addEventListener('install', event=>event.waitUntil((async()=>{
   const cache=await caches.open(current)
