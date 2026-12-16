@@ -1,0 +1,7 @@
+{
+ "name": "shanhe-travel",
+ "version": "1.1.0",
+ "private": true,
+ "scripts": {"build": "node scripts/build.cjs", "test": "node scripts/test.cjs"},
+ "devDependencies": {"@vue/compiler-dom":"3.5.18","vue":"3.5.18","jsdom":"26.1.0","qrcode":"1.5.4"}
+}

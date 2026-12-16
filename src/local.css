@@ -1,0 +1,15 @@
+.app{padding-top:env(safe-area-inset-top)}
+.bar .getApp{color:#096e5b;background:#edf8f3;border:1px solid #d9ece5;font-size:14px;padding:6px 13px;border-radius:10px;margin-right:18px;font-weight:600;cursor:pointer}
+.how{font-size:16px;line-height:1.7;color:#425e57}
+.how h3{font-size:17px;margin:18px 0 6px;color:#1c4036}
+.how p{margin:0 0 13px}
+.how a{text-decoration:none}
+.how .outline,.how .primary{width:100%;font-size:16px;margin:14px 0}
+.how .qr{display:block;width:148px;margin:0 auto}
+.how .small{font-size:14px;color:#506d64;line-height:1.7}
+.how .center{text-align:center}
+.cloudlink{display:block;color:#106754;margin:14px 0;text-decoration:underline;font-size:14px}
+@media(max-width:1060px) and (min-width:801px){.bar .getApp{margin-right:12px}.tabs{margin-left:22px;gap:18px}.bar .manage{margin-right:13px}}
+@media(max-width:800px){.bar .getApp{margin-right:13px;padding:5px 10px}.how .desktopOnly{display:none}.bar .primary{box-shadow:none}.mapBox{height:clamp(366px,calc(80vw + 88px),530px)}.how .small{font-size:14px}}
+@media(max-width:365px){.bar .getApp{margin-right:8px;padding:5px 8px}.manage .icon{display:none}}
+@media(display-mode:standalone){.app{background-color:#f2f8f5}.bar{padding-top:env(safe-area-inset-top);height:calc(58px + env(safe-area-inset-top))}.app{padding-top:0}}

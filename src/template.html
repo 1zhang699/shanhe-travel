@@ -1,0 +1,144 @@
+<div class="app" :class="{writing:busy}">
+ <div class="bar">
+  <div class="brand" data-val="map" @click="tabTo" role="button" tabindex="0" @keydown.enter.self.prevent="$event.currentTarget.click()"><div class="logo"></div>山河足迹</div>
+  <div class="tabs">
+   <div :class="'tab '+(tab==='map'?'active':'')" data-val="map" @click="tabTo" role="button" tabindex="0" @keydown.enter.self.prevent="$event.currentTarget.click()"><div :class="'icon i-map'+(tab==='map'?'g':'')"></div>足迹地图</div>
+   <div :class="'tab '+(tab==='list'?'active':'')" data-val="list" @click="tabTo" role="button" tabindex="0" @keydown.enter.self.prevent="$event.currentTarget.click()"><div :class="'icon i-book-open'+(tab==='list'?'g':'')"></div>足迹清单</div>
+  </div>
+  <div class="spacer"></div>
+  <button v-if="!standalone" @click="installHelp" class="getApp">安装</button><div class="manage" @click="settings" role="button" tabindex="0" @keydown.enter.self.prevent="$event.currentTarget.click()"><div class="icon i-database"></div>数据管理</div>
+  <div class="primary" @click="add" role="button" tabindex="0" @keydown.enter.self.prevent="$event.currentTarget.click()"><div class="icon i-plusw"></div>记录足迹</div>
+ </div>
+ <div class="mapPage" v-if="tab==='map'">
+  <div class="mapBox">
+   <canvas id="map"></canvas>
+   <div class="float search">
+    <div class="inputRow"><div class="icon i-search"></div><input placeholder="搜索省份、城市、区县" :value="(query)" @input="typeSearch({detail:{value:$event.target.value},currentTarget:$event.target})" maxlength="40"/><div v-if="query" class="icon i-x" @click="clearSearch" role="button" tabindex="0" @keydown.enter.self.prevent="$event.currentTarget.click()"></div></div>
+    <div scroll-y="true" v-if="query" class="suggest">
+     <div v-for="(item,i) in results" :key="i" class="option" @click="selectResult" role="button" tabindex="0" @keydown.enter.self.prevent="$event.currentTarget.click()" :data-p="(item.p)" :data-city="(item.city)" :data-place="(item.place||'')">{{item.label}}<span class="muted">{{item.sub}}</span></div>
+     <div v-if="!results.length" class="hint">没有找到匹配的地区</div>
+    </div>
+   </div>
+   <div class="compass"><div>N</div><div class="north"></div><div class="south"></div></div>
+   <div class="legend float"><div class="dot lit"></div>已去过<div class="dot"></div>未去过</div>
+   <div class="controls">
+    <div class="float"><div class="tool" @click="zoom" role="button" tabindex="0" @keydown.enter.self.prevent="$event.currentTarget.click()" data-val="1.4" aria-label="放大"><div class="icon i-plus"></div></div><div class="tool" @click="zoom" role="button" tabindex="0" @keydown.enter.self.prevent="$event.currentTarget.click()" data-val="0.7142857" aria-label="缩小"><div class="icon i-minus"></div></div></div>
+    <div class="tool float" @click="zoom" role="button" tabindex="0" @keydown.enter.self.prevent="$event.currentTarget.click()" data-val="0" aria-label="恢复全图"><div class="icon i-locate-fixed"></div></div>
+   </div>
+  </div>
+  <div class="sidebar">
+   <div class="card overview">
+    <div class="titleRow"><div class="heading">我的足迹</div><div class="plane"></div></div>
+    <div class="stats">
+     <div class="stat"><div class="num">{{pn}}</div><div>省份</div></div>
+     <div class="stat"><div class="num">{{cn}}</div><div>城市</div></div>
+     <div class="stat"><div class="num">{{items.length}}</div><div>足迹</div></div>
+    </div>
+    <div class="progressText"><span>省份点亮进度</span><span class="percent">{{pn}} / 34</span></div>
+    <div class="track"><div class="fill" :style="'width:'+(progress)+'%'"></div></div>
+   </div>
+   <div class="card recent">
+    <div class="titleRow"><div class="heading">最近足迹</div><div class="link" @click="tabTo" role="button" tabindex="0" @keydown.enter.self.prevent="$event.currentTarget.click()" data-val="list">查看全部</div></div>
+    <div class="empty" v-if="!items.length">
+     <div class="camp"></div>
+     <div class="emptyTitle">还没有足迹</div>
+     <div class="sub">点击地图上的省份，记录你的第一站</div>
+     <div class="outline" @click="add" role="button" tabindex="0" @keydown.enter.self.prevent="$event.currentTarget.click()"><div class="icon i-plusg"></div>添加第一条足迹</div>
+    </div>
+    <div v-for="(item,i) in recent" :key="item.id" class="trip" @click="edit" role="button" tabindex="0" @keydown.enter.self.prevent="$event.currentTarget.click()" :data-val="(item.id)">
+     <div class="dateTile"><div class="day">{{item.day}}</div>{{item.month}}</div>
+     <div class="spacer"><div class="tripTitle">{{item.title}}</div><div class="where"><div class="icon i-map-ping"></div>{{item.where}}</div></div>
+     
+    </div>
+   </div>
+  </div>
+ </div>
+ <div v-if="tab==='list'" class="journal">
+  <div class="titleRow"><div class="heading">足迹清单</div><span class="muted">共 {{filtered.length}} 条</span></div>
+  <div class="inputRow listSearch"><div class="icon i-search"></div><input placeholder="搜索城市、地点、日期或游记" :value="(q)" @input="listSearch({detail:{value:$event.target.value},currentTarget:$event.target})" maxlength="80"/></div>
+  <div class="chips" v-if="items.length">
+   <div :class="'chip '+(!filter?'chosen':'')" @click="filterBy" role="button" tabindex="0" @keydown.enter.self.prevent="$event.currentTarget.click()" data-val="">全部</div>
+   <div v-for="(item,i) in provinces" :key="i" :class="'chip '+(filter===item?'chosen':'')" @click="filterBy" role="button" tabindex="0" @keydown.enter.self.prevent="$event.currentTarget.click()" :data-val="(item)">{{item}}</div>
+  </div>
+  <div class="empty" v-if="!filtered.length">
+   <div class="camp"></div><div class="emptyTitle">{{items.length?'没有找到相关足迹':'还没有足迹'}}</div>
+   <div v-if="!items.length" class="primary" @click="add" role="button" tabindex="0" @keydown.enter.self.prevent="$event.currentTarget.click()"><div class="icon i-plusw"></div>记录第一站</div>
+   <div v-if="items.length" class="outline" @click="tabTo" role="button" tabindex="0" @keydown.enter.self.prevent="$event.currentTarget.click()" data-val="list">清除筛选</div>
+  </div>
+  <div v-for="(item,i) in filtered" :key="item.id" class="trip card" @click="edit" role="button" tabindex="0" @keydown.enter.self.prevent="$event.currentTarget.click()" :data-val="(item.id)">
+   <div class="dateTile"><div class="day">{{item.day}}</div>{{item.month}}</div>
+   <div class="spacer"><div class="tripTitle">{{item.title}}</div><div class="where"><div class="icon i-map-ping"></div>{{item.where}}</div><div class="excerpt" v-if="item.note">{{item.note}}</div></div>
+   <div class="icon i-pencil"></div>
+  </div>
+ </div>
+ <div class="shade" v-if="panel" @click="close" role="button" tabindex="0" @keydown.enter.self.prevent="$event.currentTarget.click()">
+  <div class="dialog" @click.stop="noop">
+   <div class="titleRow dialogTitle">
+    <div v-if="pick" class="icon i-arrow-left" @click="back" role="button" tabindex="0" @keydown.enter.self.prevent="$event.currentTarget.click()"></div>
+    <div class="heading">{{pick?(pick==='p'?'选择省份、城市或区县':'选择城市'):panel==='install'?'安装山河足迹':panel==='settings'?'数据管理':panel==='province'?region+'的足迹':form.id?'编辑足迹':'记录足迹'}}</div>
+    <div class="close" @click="close" role="button" tabindex="0" @keydown.enter.self.prevent="$event.currentTarget.click()"><div class="icon i-x"></div></div>
+   </div>
+   <div v-if="pick">
+    <div class="inputRow field"><div class="icon i-search"></div><input placeholder="输入名称搜索" :value="(term)" @input="pickSearch({detail:{value:$event.target.value},currentTarget:$event.target})" maxlength="36"/></div>
+    <div class="choices" scroll-y="true">
+     <div class="option" v-for="(item,i) in options" :key="i" @click="selectOpt" role="button" tabindex="0" @keydown.enter.self.prevent="$event.currentTarget.click()" :data-p="(item.p)" :data-city="(item.city)" :data-place="(item.place||'')">{{item.label}}<span class="muted">{{item.sub}}</span></div>
+     <div class="option green" v-if="pick==='city' && form.p && term && !options.length" :data-p="(form.p)" :data-city="(term)" @click="selectOpt" role="button" tabindex="0" @keydown.enter.self.prevent="$event.currentTarget.click()">使用自定义城市「{{term}}」</div>
+     <div class="hint" v-if="!options.length && (pick==='p'||!form.p)">没有匹配的地区，请尝试先选择省份</div>
+    </div>
+   </div>
+   <div v-if="panel==='form' && !pick">
+    <div class="pair">
+     <div class="spacer"><div class="label">省份 / 地区</div><div :class="'field '+(form.p?'':'placeholder')" data-val="p" @click="picker" role="button" tabindex="0" @keydown.enter.self.prevent="$event.currentTarget.click()">{{form.p||'选择省份'}}<div class="icon i-chevron-down"></div></div></div>
+     <div class="spacer"><div class="label">城市</div><div :class="'field '+(form.city?'':'placeholder')" data-val="city" @click="picker" role="button" tabindex="0" @keydown.enter.self.prevent="$event.currentTarget.click()"><span class="cut">{{form.city||'选择城市'}}</span><div class="icon i-chevron-down"></div></div></div>
+    </div>
+    <div class="label">具体地点 <span class="muted">选填</span></div>
+    <div class="field"><div class="icon i-map-pin"></div><input placeholder="例如：西湖、外滩、鼓浪屿" :value="(form.place)" maxlength="60" @input="change({detail:{value:$event.target.value},currentTarget:$event.target})" data-field="place"/></div>
+    <div class="label">到访日期</div>
+    <div class="field"><div class="icon i-calendar-days"></div><input type="date" min="1900-01-01" :max="maxDate" :value="form.date" data-field="date" @input="change({detail:{value:$event.target.value},currentTarget:$event.target})"/></div>
+    <div class="label">旅行随记 <span class="muted">选填</span></div>
+    <textarea class="notes" :value="(form.note)" maxlength="500" placeholder="写下这次旅行的回忆…" @input="change({detail:{value:$event.target.value},currentTarget:$event.target})" data-field="note"></textarea>
+    <div class="actions"><div v-if="form.id" class="delete" @click="remove" role="button" tabindex="0" @keydown.enter.self.prevent="$event.currentTarget.click()"><div class="icon i-trash-2r"></div>删除</div><div class="primary spacer" @click="save" role="button" tabindex="0" @keydown.enter.self.prevent="$event.currentTarget.click()">{{busy?'正在保存…':'保存足迹'}}</div></div>
+   </div>
+   <div v-if="panel==='province'">
+    <div scroll-y="true" class="local">
+     <div v-for="(item,i) in local" :key="item.id" class="trip" @click="edit" role="button" tabindex="0" @keydown.enter.self.prevent="$event.currentTarget.click()" :data-val="(item.id)">
+      <div class="dateTile"><div class="day">{{item.day}}</div>{{item.month}}</div>
+      <div class="spacer"><div class="tripTitle">{{item.title}}</div><div class="where">{{item.where}}</div></div>
+      <div class="icon i-pencil"></div>
+     </div>
+    </div>
+    <div class="primary wide" @click="addHere" role="button" tabindex="0" @keydown.enter.self.prevent="$event.currentTarget.click()"><div class="icon i-plusw"></div>在{{region}}记录足迹</div>
+   </div>
+      <div class="how" v-if="panel==='install'">
+    <div class="desktopOnly">
+     <img src="./qr.png" class="qr" alt="手机打开山河足迹的二维码">
+     <p class="center small">用手机相机扫码，直接打开免登录版</p><a class="outline" href="https://github.com/1zhang699/shanhe-travel/releases/latest/download/Shanhe-Windows-x64.zip">下载 Windows 桌面版</a>
+    </div>
+    <button class="primary" v-if="installable" @click="install">添加到此设备</button>
+    <div v-if="!android"><h3>苹果手机</h3>
+     <p>在 Safari 中打开本页，点分享，选择“添加到主屏幕”，再点“添加”。建议先添加，再从桌面图标开始记录。</p>
+    </div>
+    <div v-if="!ios"><h3>安卓手机</h3>
+     <p>用系统浏览器打开本页，选择“安装应用”或“添加到主屏幕”。也可下载安装包，离线使用。</p>
+     <a class="outline" href="https://github.com/1zhang699/shanhe-travel/releases/latest/download/Shanhe-Android.apk">下载安卓安装包 · APK</a>
+     <p class="small">适用于安卓 8.0 及以上，需使用较新的系统 WebView。</p>
+    </div>
+    <div class="desktopOnly"><h3>电脑</h3><p>在 Chrome 或 Edge 的菜单中选择安装此网站。</p></div>
+    <div class="notice">足迹只存在当前应用或浏览器里。切换设备或安装方式前，请先在“数据管理”导出备份。</div>
+   </div>
+<div v-if="panel==='settings'">
+    <div class="notice">本机共 {{items.length}} 条足迹。免登录版只在此设备保存，清理数据或更换设备前请导出备份。</div>
+    <div class="option" @click="exportData" role="button" tabindex="0" @keydown.enter.self.prevent="$event.currentTarget.click()"><div class="icon i-downloadg"></div><div class="spacer">{{web?'导出备份文件':'复制备份到剪贴板'}}</div></div>
+    <textarea v-if="!web" class="notes" maxlength="-1" :value="(backup)" @input="backupText({detail:{value:$event.target.value},currentTarget:$event.target})" placeholder="恢复时，请在此粘贴完整的备份内容"></textarea>
+    <div class="option" @click="importData" role="button" tabindex="0" @keydown.enter.self.prevent="$event.currentTarget.click()"><div class="icon i-uploadg"></div><div class="spacer">{{web?'导入备份文件':'导入粘贴的备份'}}</div></div>
+    
+    <div class="fine" v-if="!embedded">{{offlineReady?'离线地图已就绪':'首次打开请保持联网，等待离线地图就绪。'}}</div><div class="fine">山河足迹 1.1.0 · 地图数据来自阿里云 DataV，仅作个人足迹示意。放大后标记显示城市中心，自定义城市显示在省级区域中心。</div>
+   </div>
+  </div>
+ </div>
+ <div class="shade confirm" v-if="confirmText">
+  <div class="dialog"><div class="heading">{{panel==='settings'?'导入备份':'删除足迹'}}</div><div class="confirmBody">{{confirmText}}</div>
+  <div class="actions"><div class="outline spacer" @click="cancelConfirm" role="button" tabindex="0" @keydown.enter.self.prevent="$event.currentTarget.click()">取消</div><div :class="'primary spacer '+(panel==='settings'?'':'danger')" @click="confirm" role="button" tabindex="0" @keydown.enter.self.prevent="$event.currentTarget.click()">{{panel==='settings'?'确认导入':'确认删除'}}</div></div></div>
+ </div>
+ <div class="toast" v-if="toast">{{toast}}</div>
+</div>
